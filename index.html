@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>کڕینۆک | KRINOK</title>
+<style>
+:root{--bg:#090909;--panel:#141414;--gold:#d6b56d;--muted:#aaa;--line:#292929}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f1e8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{position:sticky;top:0;background:#090909ee;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:5}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:26px;font-weight:800;color:var(--gold);letter-spacing:1px}
+button,select,input{font:inherit}button{background:var(--gold);border:0;border-radius:10px;padding:10px 14px;font-weight:700;color:#16120a;cursor:pointer}
+select,input{background:#191919;color:white;border:1px solid #333;border-radius:10px;padding:10px}
+.hero{padding:52px 18px;background:linear-gradient(125deg,#1b1811,#090909 65%);border:1px solid #393022;border-radius:20px;margin-top:22px}
+.hero h1{font-size:clamp(32px,6vw,56px);margin:0 0 12px}.gold{color:var(--gold)}.muted{color:var(--muted);line-height:1.8}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}.tools input{flex:1;min-width:190px}
+.categories{display:flex;gap:8px;overflow:auto;padding:4px 0 18px}.categories button{white-space:nowrap;background:#1a1a1a;color:#eee;border:1px solid #333}.categories button.active{background:var(--gold);color:#111}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.photo{height:150px;display:grid;place-items:center;background:linear-gradient(135deg,#282318,#111);font-size:54px}
+.info{padding:14px}.price{color:var(--gold);font-weight:800;margin:8px 0}.actions{display:flex;gap:8px}.actions button{flex:1}
+.secondary{background:#262626;color:#eee;border:1px solid #444}
+section{margin:28px 0}h2{font-size:23px}.cart{position:fixed;bottom:16px;left:16px;z-index:6;box-shadow:0 6px 24px #0009}
+footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:var(--muted);margin-top:45px}
+.notice{border:1px solid #514329;background:#1a1710;color:#dfc991;border-radius:12px;padding:12px;margin-top:16px;font-size:13px}
+@media(max-width:500px){.wrap{padding:12px}.hero{padding:32px 16px}.brand{font-size:21px}}
+</style></head>
+<body>
+<header><div class="wrap"><nav><div class="brand">KRINOK <span style="font-size:15px">| کڕینۆک</span></div><div><select id="lang" aria-label="Language"><option value="ckb">کوردی</option><option value="ar">العربية</option><option value="en">English</option></select></div></nav></div></header>
+<main class="wrap">
+<div class="hero"><div class="gold" id="eyebrow">بازاڕی ئۆنلاین</div><h1 id="headline">هەموو شتێک، لە یەک شوێن</h1><p class="muted" id="subhead">بەخێربێیت بۆ کڕینۆک؛ شوێنی دۆزینەوەی کاڵای دڵخوازت.</p><button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})" id="shopBtn">دەست بکە بە کڕین</button></div>
+<div class="tools"><input id="search" placeholder="گەڕان بۆ کاڵا..." oninput="render()"><button class="secondary" onclick="document.getElementById('search').value='';render()" id="clearBtn">پاککردنەوە</button></div>
+<div class="categories" id="categories"></div>
+<section id="products"><h2 id="productsTitle">کاڵاکانی هەڵبژێردراو</h2><div class="grid" id="grid"></div></section>
+<div class="notice" id="notice">ئەمە وەشانی سەرەتاییە. بۆ فرۆشتنی ڕاستەقینە پێویستی بە داتابەیس، هەژماری فرۆشیار و ڕێکخستنی پارەدان هەیە.</div>
+</main><button class="cart" onclick="showCart()" id="cartBtn">سەبەتە (0)</button>
+<footer>© 2026 KRINOK — کڕینۆک</footer>
+<script>
+const products=[
+{id:1,cat:"fashion",emoji:"👜",name:{ckb:"جانتا",ar:"حقيبة",en:"Handbag"},price:35000},
+{id:2,cat:"tech",emoji:"🎧",name:{ckb:"گوێگر",ar:"سماعات",en:"Headphones"},price:45000},
+{id:3,cat:"home",emoji:"⌚",name:{ckb:"کاتژمێر",ar:"ساعة",en:"Watch"},price:65000},
+{id:4,cat:"fashion",emoji:"👟",name:{ckb:"پێڵاو",ar:"حذاء",en:"Shoes"},price:55000},
+{id:5,cat:"home",emoji:"☕",name:{ckb:"قاپ و پەرداخ",ar:"أكواب",en:"Mugs"},price:12000},
+{id:6,cat:"tech",emoji:"📱",name:{ckb:"ئامێری زیرەک",ar:"هاتف ذكي",en:"Smart device"},price:180000}
+];
+const words={
+ckb:{eyebrow:"بازاڕی ئۆنلاین",headline:"هەموو شتێک، لە یەک شوێن",subhead:"بەخێربێیت بۆ کڕینۆک؛ شوێنی دۆزینەوەی کاڵای دڵخوازت.",shop:"دەست بکە بە کڕین",search:"گەڕان بۆ کاڵا...",clear:"پاککردنەوە",title:"کاڵاکانی هەڵبژێردراو",cart:"سەبەتە",add:"زیادکردن",cats:["هەموویان","جل و بەرگ","تەکنەلۆژیا","ماڵەوە"],empty:"هیچ کاڵایەک نەدۆزرایەوە"},
+ar:{eyebrow:"سوق إلكتروني",headline:"كل ما تحتاجه في مكان واحد",subhead:"أهلاً بك في كرينوك؛ اكتشف المنتجات التي تحبها.",shop:"ابدأ التسوق",search:"ابحث عن منتج...",clear:"مسح",title:"منتجات مختارة",cart:"السلة",add:"أضف",cats:["الكل","الأزياء","التقنية","المنزل"],empty:"لم يتم العثور على منتجات"},
+en:{eyebrow:"ONLINE MARKETPLACE",headline:"Everything you need, in one place",subhead:"Welcome to KRINOK. Discover products you love.",shop:"Start shopping",search:"Search products...",clear:"Clear",title:"Featured products",cart:"Cart",add:"Add",cats:["All","Fashion","Technology","Home"],empty:"No products found"}
+};
+let lang="ckb",cat="all",basket=[];
+function money(n){return n.toLocaleString("en-US")+" IQD"}
+function render(){
+const w=words[lang],q=document.getElementById("search").value.toLowerCase();
+document.getElementById("grid").innerHTML=products.filter(p=>(cat==="all"||p.cat===cat)&&((p.name[lang]||p.name.en).toLowerCase().includes(q))).map(p=>`<article class="card"><div class="photo">${p.emoji}</div><div class="info"><b>${p.name[lang]}</b><div class="price">${money(p.price)}</div><div class="actions"><button onclick="add(${p.id})">${w.add}</button><button class="secondary" onclick="add(${p.id})">＋</button></div></div></article>`).join("")||`<p class="muted">${w.empty}</p>`;
+document.getElementById("categories").innerHTML=w.cats.map((c,i)=>`<button class="${(i===0&&cat==="all")||(i===1&&cat==="fashion")||(i===2&&cat==="tech")||(i===3&&cat==="home")?"active":""}" onclick="setCat('${["all","fashion","tech","home"][i]}')">${c}</button>`).join("");
+document.getElementById("cartBtn").textContent=`${w.cart} (${basket.length})`;
+}
+function setCat(c){cat=c;render()}
+function add(id){basket.push(id);render()}
+function showCart(){let w=words[lang];alert(w.cart+": "+basket.map(id=>products.find(p=>p.id===id).name[lang]).join("، "))}
+document.getElementById("lang").onchange=e=>{lang=e.target.value;document.documentElement.dir=lang==="en"?"ltr":"rtl";let w=words[lang];eyebrow.textContent=w.eyebrow;headline.textContent=w.headline;subhead.textContent=w.subhead;shopBtn.textContent=w.shop;search.placeholder=w.search;clearBtn.textContent=w.clear;productsTitle.textContent=w.title;render()};
+render();
+</script></body></html>
